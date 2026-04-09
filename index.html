@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z-BIRR Digital Wallet</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --primary: #008000; --secondary: #0000ff; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: #f4f7f6; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 450px; background: white; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); padding: 20px; box-sizing: border-box; }
+        
+        /* 1. የሚንቀሳቀስ ባለቀለም ጽሑፍ */
+        .animated-header {
+            font-size: 3.5rem; font-weight: 900; text-align: center;
+            background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+            background-size: 400% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: move-bg 5s linear infinite; margin: 10px 0;
+        }
+        @keyframes move-bg { 0% { background-position: 0% center; } 100% { background-position: 400% center; } }
+
+        .slogan-box { text-align: center; margin-bottom: 30px; font-size: 0.9rem; color: #444; line-height: 1.5; }
+
+        /* Forms & Inputs */
+        .card { background: #fff; padding: 20px; border-radius: 15px; border: 1px solid #eee; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .phone-group { display: flex; align-items: center; gap: 5px; }
+        .phone-prefix { background: #eee; padding: 12px; border-radius: 8px; font-weight: bold; }
+        button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.3s; }
+        button:hover { opacity: 0.9; }
+
+        /* Dashboard Styles */
+        #dashboard { display: none; }
+        .balance-card { background: linear-gradient(135deg, #008000, #004d00); color: white; padding: 25px; border-radius: 20px; text-align: center; position: relative; }
+        .balance-amount { font-size: 2.2rem; font-weight: bold; margin: 10px 0; }
+        .eye-icon { cursor: pointer; position: absolute; top: 15px; right: 20px; font-size: 1.2rem; }
+
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+        .menu-item { background: #f9f9f9; padding: 15px; border-radius: 12px; text-align: center; border: 1px solid #eee; cursor: pointer; }
+        .menu-item:hover { background: #eee; }
+
+        /* Recipient Name Lookup */
+        #recipientName { color: #008000; font-weight: bold; font-size: 0.9rem; margin-top: -5px; margin-bottom: 10px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1 class="animated-header">Z-BIRR</h1>
+    
+    <div id="authPage">
+        <div class="slogan-box">
+            <strong>ባሉበት ይክፈሉ፣ በዜድ ብር ይዘምኑ።</strong><br>
+            ዜድ ብር፦ የዲጂታል ክፍያ ፈጣን አማራጭ
+        </div>
+
+        <div class="card">
+            <h3 id="formTitle">ይመዝገቡ (Sign Up)</h3>
+            <input type="text" id="regName" placeholder="ሙሉ ስም">
+            <div class="phone-group">
+                <span class="phone-prefix">+2519</span>
+                <input type="number" id="regPhone" placeholder="ቀሪ 8 ቁጥሮች" oninput="if(this.value.length > 8) this.value = this.value.slice(0,8);">
+            </div>
+            <input type="password" id="regPin" placeholder="6 አሃዝ ሚስጥር ቁጥር (PIN)" oninput="if(this.value.length > 6) this.value = this.value.slice(0,6);">
+            <button onclick="handleAuth()">ይቀጥሉ</button>
+            <p style="text-align:center; font-size: 0.9rem; color: #666;">አካውንት አለዎት? <a href="#" onclick="toggleAuth()">Login</a></p>
+        </div>
+    </div>
+
+    <div id="dashboard">
+        <div class="balance-card">
+            <span class="eye-icon" onclick="toggleBalance()">👁️</span>
+            <div>ቀሪ ሂሳብ</div>
+            <div class="balance-amount" id="balanceText">****** ETB</div>
+            <div id="actualBalance" style="display:none">150.00</div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h4>ብር ለመላክ</h4>
+            <div class="phone-group">
+                <span class="phone-prefix">+2519</span>
+                <input type="number" id="sendPhone" placeholder="የተቀባይ ስልክ" oninput="lookupRecipient(this.value)">
+            </div>
+            <small id="recipientName"></small>
+            <input type="number" id="amount" placeholder="የብር መጠን">
+            <button onclick="sendMoney()">ብር ላክ</button>
+        </div>
+
+        <div class="menu-grid">
+            <div class="menu-item">📱 ካርድ ሙላ</div>
+            <div class="menu-item">📜 እንቅስቃሴዎች</div>
+            <div class="menu-item">👥 ሰው ጋብዙ</div>
+            <div class="menu-item" onclick="location.reload()" style="color: red;">🚪 ውጣ</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Supabase Initialization
+    const supabaseUrl = 'https://ekpouvrzkwcdlneioiab.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcG91dnJ6a3djZGxuZWlvaWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2ODgzNzcsImV4cCI6MjA5MTI2NDM3N30.41ojlu_xtEMqWjWsuHyg3tbkqNKiSpUaSI933vphGP0';
+    const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+    let isLogin = false;
+    let isBalanceHidden = true;
+
+    function toggleAuth() {
+        isLogin = !isLogin;
+        document.getElementById('formTitle').innerText = isLogin ? "ይግቡ (Login)" : "ይመዝገቡ (Sign Up)";
+        document.getElementById('regName').style.display = isLogin ? "none" : "block";
+    }
+
+    // 1. ምዝገባ እና መግቢያ
+    async function handleAuth() {
+        const name = document.getElementById('regName').value;
+        const phone = document.getElementById('regPhone').value;
+        const pin = document.getElementById('regPin').value;
+
+        if(phone.length !== 8) return alert("እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ (+2519...)");
+        if(pin.length !== 6) return alert("የሚስጥር ቁጥሩ 6 አሃዝ መሆን አለበት");
+
+        const fullPhone = "+2519" + phone;
+
+        if(!isLogin) {
+            // Sign Up
+            const { data, error } = await _supabase.from('profiles').insert([
+                { phone_number: fullPhone, full_name: name, balance: 100, pin: pin }
+            ]);
+            if(error) return alert("ምዝገባው አልተሳካም፡ " + error.message);
+            alert("በተሳካ ሁኔታ ተመዝግበዋል! አሁን ይግቡ።");
+            toggleAuth();
+        } else {
+            // Login
+            const { data, error } = await _supabase.from('profiles')
+                .select('*').eq('phone_number', fullPhone).eq('pin', pin).single();
+            
+            if(data) {
+                document.getElementById('actualBalance').innerText = data.balance;
+                document.getElementById('authPage').style.display = "none";
+                document.getElementById('dashboard').style.display = "block";
+            } else {
+                alert("የገቡት መረጃ ስህተት ነው");
+            }
+        }
+    }
+
+    // 2. የብር መደበቂያ
+    function toggleBalance() {
+        const balance = document.getElementById('actualBalance').innerText;
+        isBalanceHidden = !isBalanceHidden;
+        document.getElementById('balanceText').innerText = isBalanceHidden ? "****** ETB" : balance + " ETB";
+    }
+
+    // 3. የተቀባይ ስም ፈላጊ (The Magic Part!)
+    async function lookupRecipient(val) {
+        if(val.length === 8) {
+            const fullPhone = "+2519" + val;
+            const { data, error } = await _supabase.from('profiles')
+                .select('full_name').eq('phone_number', fullPhone).single();
+            
+            if(data) {
+                document.getElementById('recipientName').innerText = "ተቀባይ፦ " + data.full_name + " ✅";
+            } else {
+                document.getElementById('recipientName').innerText = "ተጠቃሚው አልተገኘም ❌";
+            }
+        } else {
+            document.getElementById('recipientName').innerText = "";
+        }
+    }
+
+    async function sendMoney() {
+        const amount = document.getElementById('amount').value;
+        if(!amount || amount <= 0) return alert("እባክዎ ትክክለኛ የብር መጠን ያስገቡ");
+        alert("ብር የመላክ ተግባር በሂደት ላይ ነው...");
+    }
+</script>
+
+</body>
+</html>
