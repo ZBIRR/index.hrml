@@ -10,26 +10,52 @@
         body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: var(--tele-light); color: #333; overflow-x: hidden; }
         .hidden { display: none !important; }
 
+        /* --- አዲሱ፡ የሚያምርና የሚቀያየር የ Z-BIRR ቀለም --- */
+        .zbirr-logo {
+            font-size: 42px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff00cc, #3333ff, #2e7d32, #ffcc00);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-animation 8s ease infinite;
+            letter-spacing: -2px;
+            margin-bottom: 5px;
+        }
+
+        /* --- አዲሱ፡ የመፈክር (Slogan) ስታይል --- */
+        .slogan {
+            font-size: 13px;
+            color: #666;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
         /* Auth Pages */
         .auth-container { padding: 30px 20px; text-align: center; height: 100vh; display: flex; flex-direction: column; justify-content: center; background: white; }
-        .logo-box { font-size: 38px; font-weight: bold; color: var(--tele-blue); margin-bottom: 10px; letter-spacing: -1px; }
         input { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 12px; box-sizing: border-box; font-size: 16px; outline: none; background: #fafafa; }
         input:focus { border-color: var(--tele-blue); background: white; }
         .btn-main { width: 100%; padding: 15px; background: var(--tele-blue); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
         
         /* Dashboard 98% Telebirr Style */
         .top-nav { background: var(--tele-blue); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-        .balance-section { background: var(--tele-blue); color: white; padding: 10px 20px 60px 20px; border-radius: 0 0 40px 40px; }
+        .balance-section { background: var(--tele-blue); color: white; padding: 10px 20px 60px 20px; border-radius: 0 0 40px 40px; text-align: center; }
         .balance-card { background: white; margin: -45px 15px 15px 15px; padding: 22px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
         
         .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 20px 15px; background: white; margin: 10px 15px; border-radius: 25px; }
         .service-item { text-align: center; font-size: 11px; font-weight: 500; color: #444; }
         .icon-circle { width: 52px; height: 52px; background: #f0f7ff; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 24px; color: var(--tele-blue); transition: 0.2s; }
-        .icon-circle:active { transform: scale(0.9); background: #e0eefe; }
         
         .promo-banner { margin: 15px; border-radius: 18px; overflow: hidden; height: 110px; background: linear-gradient(135deg, #0056b3, #0088ff); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #eee; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #eee; }
         .nav-item { text-align: center; font-size: 10px; color: #999; }
         .nav-item.active { color: var(--tele-blue); font-weight: bold; }
 
@@ -42,8 +68,9 @@
 <body>
 
     <div id="signup-page" class="auth-container">
-        <div class="logo-box">Z-Birr</div>
-        <p style="color: #666; margin-bottom: 20px;">አዲስ የዜድ ብር አካውንት ይክፈቱ</p>
+        <div class="zbirr-logo">Z-BIRR</div>
+        <p class="slogan">በልብ የታመነ፣ በቴክኖሎጂ የዘመነ !</p>
+        
         <input type="text" id="full-name" placeholder="ሙሉ ስም">
         <input type="tel" id="phone" placeholder="ስልክ ቁጥር (ለምሳሌ 0911223344)" maxlength="10">
         <input type="email" id="reg-email" placeholder="Gmail አድራሻ">
@@ -60,8 +87,9 @@
     </div>
 
     <div id="login-page" class="auth-container hidden">
-        <div class="logo-box">Z-Birr</div>
-        <h3 style="margin-bottom: 25px;">ይግቡ</h3>
+        <div class="zbirr-logo">Z-BIRR</div>
+        <p class="slogan">በልብ የታመነ፣ በቴክኖሎጂ የዘመነ !</p>
+        
         <input type="email" id="login-email" placeholder="Gmail">
         <input type="password" id="login-pass" placeholder="Password">
         <button class="btn-main" onclick="handleLogin()">ግባ</button>
@@ -71,10 +99,12 @@
     <div id="dashboard" class="hidden">
         <div class="top-nav">
             <span style="font-size: 22px;">☰</span>
-            <span style="font-weight: bold; font-size: 18px;">Z-Birr</span>
+            <span style="font-weight: bold; font-size: 18px;">Z-BIRR</span>
             <span style="font-size: 22px;">🔔</span>
         </div>
         <div class="balance-section">
+            <div class="zbirr-logo" style="font-size: 28px;">Z-BIRR</div>
+            <p class="slogan" style="color: white; opacity: 0.9; font-size: 11px; margin-bottom: 10px;">በልብ የታመነ፣ በቴክኖሎጂ የዘመነ !</p>
             <p style="margin: 0; font-size: 14px; opacity: 0.9;">ጤና ይስጥልኝ፣ <span id="user-name-display" style="font-weight: bold;">ተጠቃሚ</span></p>
         </div>
         
@@ -121,7 +151,7 @@
     </div>
 
     <script>
-        // --- ድንቅ ስራ! ያንተ መረጃዎች እዚህ ተካተዋል ---
+        // --- ያንተ መረጃዎች እዚህ ተካተዋል ---
         const SB_URL = "https://ekpouvrzkwcdlneioiab.supabase.co";
         const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVrcG91dnJ6a3djZGxuZWlvaWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2ODgzNzcsImV4cCI6MjA5MTI2NDM3N30.41ojlu_xtEMqWjWsuHyg3tbkqNKiSpUaSI933vphGP0";
         // -------------------------------------------
@@ -169,8 +199,7 @@
         async function checkSession() {
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (user) {
-                document.getElementById('signup-page').classList.add('hidden');
-                document.getElementById('login-page').classList.add('hidden');
+                document.querySelectorAll('.auth-container').forEach(el => el.classList.add('hidden'));
                 document.getElementById('dashboard').classList.remove('hidden');
                 document.getElementById('user-name-display').innerText = user.user_metadata.full_name || "ተጠቃሚ";
                 fetchBalance(user.id);
